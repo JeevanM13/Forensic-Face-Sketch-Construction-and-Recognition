@@ -1,0 +1,151 @@
+{% extends 'dashboard.html' %}
+
+{% block main %}
+    <style>
+        
+        .form-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .form-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        input[type="file"] {
+            padding: 8px 0;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #007bff, #0056b3);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #0056b3, #003d80);
+            transform: scale(1.05);
+        }
+        .uploaded-image {
+            margin-top: 15px;
+            text-align: center;
+            display: none; /* Hidden by default until an image is selected */
+        }
+        .uploaded-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        @media (max-width: 768px) {
+            .form-container {
+                max-width: 100%;
+            }
+        }
+    </style>
+
+    <div class="container" style="justify-items: center; margin-top: 20px;">
+        <div class="form-container">
+            <h2 class="text-center mb-5 text-2xl font-bold text-gray-800">Add Criminal Details</h2>
+            {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded relative" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <form method="POST" action="{% url 'add_criminal' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" name="name" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone_number">Phone Number</label>
+                    <input type="tel" name="phone_number" id="phone_number" required>
+                </div>
+                <div class="form-group">
+                    <label for="cases">Cases (e.g., Case IDs or Descriptions)</label>
+                    <textarea name="cases" id="cases" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" name="location" id="location" required>
+                </div>
+                <div class="form-group">
+                    <label for="other_details">Other Details (e.g., Age, Gender, etc.)</label>
+                    <textarea name="other_details" id="other_details" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="criminal_face">Upload Criminal Face</label>
+                    <input type="file" name="criminal_face" id="criminal_face" accept="image/*" required>
+                </div>
+                <button type="submit">Add Criminal</button>
+            </form>
+            <div class="uploaded-image" id="imagePreview">
+                <img id="previewImage" src="" alt="Preview of Uploaded Criminal Face">
+            </div>
+            {% if uploaded_image %}
+                <div class="uploaded-image">
+                    <img src="{{ uploaded_image.url }}" alt="Uploaded Criminal Face">
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('criminal_face').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const previewImage = document.getElementById('previewImage');
+            const imagePreview = document.getElementById('imagePreview');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    previewImage.src = event.target.result;
+                    imagePreview.style.display = 'block'; // Show preview when image is selected
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.style.display = 'none'; // Hide preview if no file selected
+                previewImage.src = '';
+            }
+        });
+    </script>
+{% endblock %}
+
+{% block features %} {% endblock %}
+{% block process %} {% endblock %}
+{% block contact %} {% endblock %}
+{% block footer %} {% endblock %}
